@@ -22,6 +22,7 @@ func TestLeaveForgetsTheAccessAndChangesTheKey(t *testing.T) {
 	config.Use(filepath.Join(dir, "state.json"))
 	_ = config.Set().Realtime().SetKey("sk-old-owner")
 	_ = config.Set().Realtime().SetMCPToken("ha-old-owner")
+	_ = config.Set().Realtime().SetHouseTools([]string{"script__movie_night"})
 	_ = config.Set().Zigbee().On(true)
 	_ = config.Set().Zigbee().Address("198.51.100.9")
 	wasPeers := peers
@@ -54,6 +55,9 @@ func TestLeaveForgetsTheAccessAndChangesTheKey(t *testing.T) {
 	}
 	if rt := config.Get().Realtime; rt.Key != "" || rt.MCPToken != "" {
 		t.Errorf("realtime voice's key or token is still there: %v %v", rt.Key != "", rt.MCPToken != "")
+	}
+	if got := config.Get().Realtime.HouseTools; len(got) != 0 {
+		t.Errorf("realtime voice's house tools are still there for the next Home Assistant: %v", got)
 	}
 	if z := config.Get().Zigbee; z.On || z.Address != "" {
 		t.Errorf("the radio is still offered: %+v", z)
