@@ -45,8 +45,8 @@ func (s *fakeSession) callAll(t *testing.T, names ...string) []string {
 	return append([]string(nil), s.results[had:]...)
 }
 
-// followUp is the turn listening again with its session kept open, as after an answer that asks something.
-func (g *rtRig) followUp(t *testing.T) {
+// houseFollowUp is the turn listening again with its session kept open, as after an answer that asks something.
+func (g *rtRig) houseFollowUp(t *testing.T) {
 	t.Helper()
 	waitUntilT(t, func() bool { g.r.mu.Lock(); defer g.r.mu.Unlock(); return g.r.turn != nil })
 	if err := g.r.resume(g.r.generation()); err != nil {
@@ -96,11 +96,11 @@ func TestHouseToolsInAFollowUp(t *testing.T) {
 	if got := s.callAll(t, "script__movie_night"); got[0] != done {
 		t.Fatalf("%v", got)
 	}
-	g.followUp(t)
+	g.houseFollowUp(t)
 	if got := s.callAll(t, "script__movie_night", "script__volume"); got[0] != done || got[1] != "script__volume=done script__volume" {
 		t.Fatalf("in the follow-up: %v", got)
 	}
-	g.followUp(t)
+	g.houseFollowUp(t)
 	if got := s.callAll(t, "script__movie_night", "script__volume"); got[0] != refused || got[1] != "script__volume=refused" {
 		t.Fatalf("in the follow-up after a script that is not a house tool: %v", got)
 	}
