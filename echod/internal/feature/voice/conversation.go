@@ -935,7 +935,7 @@ func (c *conversation) turnEvent(e event) {
 	case evContinue:
 		// The pipeline asked a question. Its answer is owed after the reply has been spoken, so this
 		// only records the intent; evPlayed opens it.
-		// Never for realtime voice, whose next turn would not know the question (rtBackend.finish): a
+		// Never for realtime voice, whose next turn is a session of its own (rtBackend.finish): a
 		// Home Assistant run's late question is not its.
 		if _, rt := c.be.(*rtBackend); c.phase != phaseIdle && !rt {
 			slog.Info("pipeline asked for an answer", "slot", c.slot+1)
@@ -1364,11 +1364,17 @@ func (c *conversation) turnEvent(e event) {
 		// The track is left alone. Canceling means the turn is over, and a turn ending is what puts
 		// music back up to where it was — whoever wanted the music itself gone said so somewhere else.
 		if c.phase == phaseIdle && !sounding {
+			// Nothing to stop, but what realtime voice remembers of the last exchanges is let go: a cancel
+			// is the one way to have that at once.
+			c.realtime.forget()
 			return
 		}
 		slog.Info("canceled", "phase", c.phase, "slot", c.slot+1, "sounding", sounding)
 		c.turn.Cancels(activity.Stopped)
 		c.idle("canceled", activity.Canceled)
+		// What realtime voice remembers goes at every cancel, whatever it stopped, and after the turn is
+		// stopped: an answer that ended meanwhile is not kept either.
+		c.realtime.forget()
 		feedback.Canceled()
 
 	case evTimeout:
